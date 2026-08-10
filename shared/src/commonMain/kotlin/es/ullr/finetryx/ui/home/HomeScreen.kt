@@ -1,5 +1,6 @@
 package es.ullr.finetryx.ui.home
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -12,6 +13,11 @@ fun HomeScreen() {
     val state = viewModel.state.collectAsState()
 
     AppLayout {
-        Text(state.value.homeText)
+        Column {
+            Text(state.value.homeText)
+            state.value.transactions.forEach { t ->
+                Text("${t.name} ${t.amount}")
+            }
+        }
     }
 }

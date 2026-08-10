@@ -13,6 +13,7 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(platform(libs.koin.bom))
+    implementation(libs.androidx.room3.runtime)
     implementation(libs.koin.android)
     implementation(libs.androidx.activity.compose)
 
