@@ -67,6 +67,13 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.app.cash.turbine)
+        }
+        named("androidHostTest") {
+            dependencies {
+                implementation(libs.androidx.sqlite.bundled.jvm)
+            }
         }
     }
 }

@@ -2,27 +2,29 @@ package es.ullr.finetryx.data.repository
 
 import es.ullr.finetryx.data.local.room.transactions.TransactionDao
 import es.ullr.finetryx.data.local.room.transactions.TransactionEntity
+import es.ullr.finetryx.data.mapper.toDomain
+import es.ullr.finetryx.data.mapper.toEntity
 import es.ullr.finetryx.domain.model.TransactionModel
-import es.ullr.finetryx.domain.model.TransactionType
 import es.ullr.finetryx.domain.repository.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class TransactionRepositoryImpl(
-    private val transactionDao: TransactionDao,
+    private val transactionDao: TransactionDao
 ) : TransactionRepository {
     override fun observeTransactions(): Flow<List<TransactionModel>> =
         transactionDao.observeAll().map { transactions ->
             transactions.map(TransactionEntity::toDomain)
         }
-}
 
-private fun TransactionEntity.toDomain(): TransactionModel = TransactionModel(
-    id = id,
-    name = name,
-    amount = amount,
-    date = date,
-    tag = tag,
-    section = section,
-    type = TransactionType.valueOf(type),
-)
+    override suspend fun upsertTransaction(transaction: TransactionModel): TransactionModel {
+        val upsertedId = transactionDao.upsert(transaction.toEntity())
+        transactionDao.getById(upsertedId)?.let { return it.toDomain() }
+        throw IllegalStateException()
+    }
+
+    override suspend fun deleteTransaction(transaction: TransactionEntity): Int {
+        return transactionDao.delete(transaction)
+    }
+
+}
