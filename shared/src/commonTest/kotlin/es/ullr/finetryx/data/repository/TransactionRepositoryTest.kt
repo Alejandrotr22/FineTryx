@@ -10,9 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 
 class TransactionRepositoryTest {
@@ -31,21 +29,34 @@ class TransactionRepositoryTest {
         type = "EXPENSE",
     )
 
-    val dao = object : TransactionDao {
+    private var upsertResult = transaction2.id
+    private var upsertedTransaction: TransactionEntity? = null
+    private var transactionReturnedByGet: TransactionEntity? = transaction2
+    private var deleteResult = 1
+    private var deletedTransaction: TransactionEntity? = null
+
+    private val dao = object : TransactionDao {
         override suspend fun getById(id: Long): TransactionEntity? {
-            return when (id) {
+            return if (id == upsertResult) {
+                transactionReturnedByGet
+            } else when (id) {
                 transaction1.id -> transaction1
                 transaction2.id -> transaction2
                 else -> null
             }
         }
 
-        override fun observeAll(): Flow<List<TransactionEntity>> =
-            flowOf(listOf(transaction1))
+        override fun observeAll(): Flow<List<TransactionEntity>> = flowOf(listOf(transaction1))
 
-        override suspend fun upsert(transaction: TransactionEntity) = transaction2.id
+        override suspend fun upsert(transaction: TransactionEntity): Long {
+            upsertedTransaction = transaction
+            return upsertResult
+        }
 
-        override suspend fun delete(transaction: TransactionEntity) = 1
+        override suspend fun delete(transaction: TransactionEntity): Int {
+            deletedTransaction = transaction
+            return deleteResult
+        }
     }
     lateinit var repository: TransactionRepositoryImpl
 
@@ -63,24 +74,48 @@ class TransactionRepositoryTest {
     @Test
     fun upsertTransactionReturnsInsertedTransaction() = runTest {
         val result = repository.upsertTransaction(transaction2.toDomain())
+
         assertEquals(transaction2.toDomain(), result)
+        assertEquals(transaction2, upsertedTransaction)
     }
 
     @Test
-    fun upsertTransactionThrowsWithNonExistingType() = runTest {
-        val transactionNotInDao = TransactionEntity(
-            id = 3L,
-            name = "Groceries",
-            amount = 200f,
-            date = 125L,
-            type = "Unknown",
-        )
-        assertFailsWith<IllegalArgumentException> { repository.upsertTransaction(transactionNotInDao.toDomain()) }
+    fun upsertTransactionThrowsWhenInsertedTransactionCannotBeRead() = runTest {
+        upsertResult = 3L
+        transactionReturnedByGet = null
+
+        assertFailsWith<IllegalStateException> {
+            repository.upsertTransaction(transaction2.toDomain())
+        }
+    }
+
+    @Test
+    fun observeTransactionsThrowsForUnknownStoredType() = runTest {
+        val invalidTypeDao = object : TransactionDao by dao {
+            override fun observeAll(): Flow<List<TransactionEntity>> = flowOf(
+                listOf(transaction1.copy(type = "Unknown")),
+            )
+        }
+
+        val invalidTypeRepository = TransactionRepositoryImpl(invalidTypeDao)
+
+        assertFailsWith<IllegalArgumentException> {
+            invalidTypeRepository.observeTransactions().first()
+        }
     }
 
     @Test
     fun deleteTransaction() = runTest {
         val res = repository.deleteTransaction(transaction1)
+
         assertEquals(1, res)
+        assertEquals(transaction1, deletedTransaction)
+    }
+
+    @Test
+    fun deleteTransactionPropagatesZeroResult() = runTest {
+        deleteResult = 0
+
+        assertEquals(0, repository.deleteTransaction(transaction1))
     }
 }

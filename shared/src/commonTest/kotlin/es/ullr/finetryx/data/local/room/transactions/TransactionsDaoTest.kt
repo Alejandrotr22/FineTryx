@@ -75,18 +75,57 @@ class TransactionDaoTest {
         }
     }
 
-     @Test
-     fun getTransactionByIdReturnsCorrectTransaction() = runTest {
-         val transaction = TransactionEntity(
-             name = "Salary",
-             amount = 1000f,
-             date = 1L,
-             type = "INCOME",
-         )
-         val upsertedId = dao.upsert(transaction)
-         val retrievedTransaction = dao.getById(upsertedId)
-         assertEquals(upsertedId, retrievedTransaction?.id ?: -1, "Retrieved transaction ID should match the upserted ID")
-     }
+    @Test
+    fun getTransactionByIdReturnsCorrectTransaction() = runTest {
+        val transaction = TransactionEntity(
+            name = "Salary",
+            amount = 1000f,
+            date = 1L,
+            type = "INCOME",
+        )
+        val upsertedId = dao.upsert(transaction)
+        val retrievedTransaction = dao.getById(upsertedId)
+        assertEquals(
+            upsertedId,
+            retrievedTransaction?.id ?: -1,
+            "Retrieved transaction ID should match the upserted ID"
+        )
+    }
+
+    @Test
+    fun getTransactionByIdReturnsNullForUnknownId() = runTest {
+        assertEquals(null, dao.getById(999L))
+    }
+
+    @Test
+    fun observeAllSortsTransactionsByDateDescending() = runTest {
+        dao.upsert(TransactionEntity(name = "Older", amount = 10f, date = 1L, type = "INCOME"))
+        dao.upsert(TransactionEntity(name = "Newer", amount = 20f, date = 2L, type = "EXPENSE"))
+
+        val transactions = dao.observeAll().first()
+
+        assertEquals(listOf("Newer", "Older"), transactions.map { it.name })
+    }
+
+    @Test
+    fun upsertReplacesTransactionWithSameId() = runTest {
+        val id = dao.upsert(
+            TransactionEntity(name = "Salary", amount = 1000f, date = 1L, type = "INCOME"),
+        )
+        val newData = TransactionEntity(
+            id = id,
+            name = "Updated salary",
+            amount = 1200f,
+            date = 2L,
+            tag = "work",
+            section = "monthly",
+            type = "INCOME",
+        )
+
+        dao.upsert(newData)
+
+        assertEquals(newData, dao.getById(id))
+    }
 
     @Test
     fun deleteTransaction() = runTest {
