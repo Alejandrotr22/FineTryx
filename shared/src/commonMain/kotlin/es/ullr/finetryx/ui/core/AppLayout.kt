@@ -12,9 +12,13 @@ import androidx.compose.ui.Modifier
 @Composable
 fun AppLayout(
     modifier: Modifier = Modifier,
+    floatingActionButton: @Composable () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Scaffold(modifier = modifier) { paddingValues ->
+    Scaffold(
+        modifier = modifier,
+        floatingActionButton = floatingActionButton
+        ) { paddingValues ->
         Box(
             modifier = Modifier
                 .fillMaxSize()

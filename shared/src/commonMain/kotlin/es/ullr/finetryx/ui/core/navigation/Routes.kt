@@ -9,4 +9,7 @@ sealed interface Routes : NavKey {
     @Serializable
     data object Home : Routes
 
+    @Serializable
+    data object CreateTransaction : Routes
+
 }
