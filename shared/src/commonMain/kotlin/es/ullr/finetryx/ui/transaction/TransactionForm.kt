@@ -47,6 +47,8 @@ private val sectionOptions = listOf("Vivienda", "Alimentación", "Transporte", "
 @Composable
 fun TransactionForm(
     modifier: Modifier = Modifier,
+    tags: List<String> = tagSuggestions,
+    sections: List<String> = sectionOptions,
     onSubmit: (TransactionModel) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
