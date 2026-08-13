@@ -39,6 +39,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import es.ullr.finetryx.domain.model.TransactionModel
 import es.ullr.finetryx.domain.model.TransactionType
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 private val tagSuggestions = listOf("Comida", "Transporte", "Ocio", "Trabajo")
 private val sectionOptions = listOf("Vivienda", "Alimentación", "Transporte", "Ocio", "Otros")
@@ -57,7 +60,7 @@ fun TransactionForm(
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var tagInput by remember { mutableStateOf("") }
     var tagsExpanded by remember { mutableStateOf(false) }
-    var selectedSection by remember { mutableStateOf<String?>(null) }
+    var selectedSection by remember { mutableStateOf<Long?>(null) }
     var sectionExpanded by remember { mutableStateOf(false) }
     var datePickerOpen by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
@@ -200,7 +203,7 @@ fun TransactionForm(
             onExpandedChange = { sectionExpanded = !sectionExpanded },
         ) {
             OutlinedTextField(
-                value = selectedSection.orEmpty(),
+                value = selectedSection?.toString() ?: "",
                 onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth()
@@ -214,15 +217,15 @@ fun TransactionForm(
                 onDismissRequest = { sectionExpanded = false },
             ) {
                 sectionOptions.forEach { section ->
-                    FilterChip(
-                        selected = selectedSection == section,
-                        onClick = {
-                            selectedSection = section
-                            sectionExpanded = false
-                        },
-                        label = { Text(section) },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+//                    FilterChip(
+//                        selected = selectedSection == section,
+//                        onClick = {
+//                            selectedSection = section
+//                            sectionExpanded = false
+//                        },
+//                        label = { Text(section) },
+//                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+//                    )
                 }
             }
         }
@@ -233,9 +236,11 @@ fun TransactionForm(
                     TransactionModel(
                         name = name.trim(),
                         amount = amount!!,
-                        date = datePickerState.selectedDateMillis ?: 0L,
+                        date = Instant.fromEpochMilliseconds(datePickerState.selectedDateMillis ?: 0L)
+                            .toLocalDateTime(TimeZone.UTC)
+                            .date,
                         tag = selectedTag,
-                        section = selectedSection,
+                        sectionId = selectedSection,
                         type = selectedType,
                     ),
                 )
@@ -279,5 +284,3 @@ private fun TransactionType.label(): String = when (this) {
     TransactionType.EXPENSE -> "Gasto"
     TransactionType.DEBT -> "Deuda"
 }
-
-
