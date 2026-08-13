@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,14 +19,14 @@ class TransactionRepositoryTest {
         id = 1L,
         name = "Salary",
         amount = 1000f,
-        date = 123L,
+        date = LocalDate(1970, 1, 1),
         type = "INCOME",
     )
     val transaction2 = TransactionEntity(
         id = 2L,
         name = "Rent",
         amount = 500f,
-        date = 124L,
+        date = LocalDate(1970, 1, 1),
         type = "EXPENSE",
     )
 

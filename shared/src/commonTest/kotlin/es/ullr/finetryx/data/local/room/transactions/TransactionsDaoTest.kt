@@ -4,8 +4,9 @@ import androidx.room3.Room
 import app.cash.turbine.test
 import es.ullr.finetryx.data.local.room.FineTryxDB
 import es.ullr.finetryx.data.local.room.getRoomDatabase
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,7 +36,7 @@ class TransactionDaoTest {
             TransactionEntity(
                 name = "Salary",
                 amount = 1000f,
-                date = 1L,
+                 date = LocalDate(1970, 1, 1),
                 type = "INCOME",
             ),
         )
@@ -48,7 +49,7 @@ class TransactionDaoTest {
         val transaction = TransactionEntity(
             name = "Salary",
             amount = 1000f,
-            date = 1L,
+            date = LocalDate(1970, 1, 1),
             type = "INCOME",
         )
         dao.upsert(transaction)
@@ -64,7 +65,7 @@ class TransactionDaoTest {
         val transaction = TransactionEntity(
             name = "Salary",
             amount = 1000f,
-            date = 1L,
+            date = LocalDate(1970, 1, 1),
             type = "INCOME",
         )
         dao.observeAll().test {
@@ -80,7 +81,7 @@ class TransactionDaoTest {
         val transaction = TransactionEntity(
             name = "Salary",
             amount = 1000f,
-            date = 1L,
+            date = LocalDate(1970, 1, 1),
             type = "INCOME",
         )
         val upsertedId = dao.upsert(transaction)
@@ -99,8 +100,8 @@ class TransactionDaoTest {
 
     @Test
     fun observeAllSortsTransactionsByDateDescending() = runTest {
-        dao.upsert(TransactionEntity(name = "Older", amount = 10f, date = 1L, type = "INCOME"))
-        dao.upsert(TransactionEntity(name = "Newer", amount = 20f, date = 2L, type = "EXPENSE"))
+        dao.upsert(TransactionEntity(name = "Older", amount = 10f, date = LocalDate(1970, 1, 1), type = "INCOME"))
+        dao.upsert(TransactionEntity(name = "Newer", amount = 20f, date = LocalDate(1970, 1, 2), type = "EXPENSE"))
 
         val transactions = dao.observeAll().first()
 
@@ -110,15 +111,15 @@ class TransactionDaoTest {
     @Test
     fun upsertReplacesTransactionWithSameId() = runTest {
         val id = dao.upsert(
-            TransactionEntity(name = "Salary", amount = 1000f, date = 1L, type = "INCOME"),
+            TransactionEntity(name = "Salary", amount = 1000f, date = LocalDate(1970, 1, 1), type = "INCOME"),
         )
         val newData = TransactionEntity(
             id = id,
             name = "Updated salary",
             amount = 1200f,
-            date = 2L,
+            date = LocalDate(1970, 1, 2),
             tag = "work",
-            section = "monthly",
+            sectionId = null,
             type = "INCOME",
         )
 
@@ -132,7 +133,7 @@ class TransactionDaoTest {
         val transaction = TransactionEntity(
             name = "Salary",
             amount = 1000f,
-            date = 1L,
+            date = LocalDate(1970, 1, 1),
             type = "INCOME",
         )
         val upsertedId = dao.upsert(transaction)
@@ -147,10 +148,11 @@ class TransactionDaoTest {
             id = Long.MAX_VALUE,
             name = "Salary",
             amount = 1000f,
-            date = 1L,
+            date = LocalDate(1970, 1, 1),
             type = "INCOME",
         )
         val deleteResult = dao.delete(transaction)
         assertEquals(deleteResult, 0, "Delete operation should return 0")
     }
 }
+

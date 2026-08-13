@@ -10,7 +10,7 @@ fun TransactionEntity.toDomain(): TransactionModel = TransactionModel(
     amount = amount,
     date = date,
     tag = tag,
-    section = section,
+    sectionId = sectionId,
     type = TransactionType.valueOf(type),
 )
 
@@ -20,6 +20,6 @@ fun TransactionModel.toEntity(): TransactionEntity = TransactionEntity(
     amount = amount,
     date = date,
     tag = tag,
-    section = section,
+    sectionId = sectionId,
     type = type.name,
 )
