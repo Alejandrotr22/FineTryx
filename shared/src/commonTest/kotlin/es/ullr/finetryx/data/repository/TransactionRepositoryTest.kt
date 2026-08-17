@@ -48,6 +48,17 @@ class TransactionRepositoryTest {
         }
 
         override fun observeAll(): Flow<List<TransactionEntity>> = flowOf(listOf(transaction1))
+        override fun observeBySectionIdAndDateRange(
+            sectionId: Long,
+            startDate: Long,
+            endDate: Long
+        ): Flow<List<TransactionEntity>> {
+            TODO("Not yet implemented")
+        }
+
+        override fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionEntity>> {
+            TODO("Not yet implemented")
+        }
 
         override suspend fun upsert(transaction: TransactionEntity): Long {
             upsertedTransaction = transaction

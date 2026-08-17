@@ -178,5 +178,4 @@ class SectionDaoTest {
         assertTrue(sections.all { !it.active })
     }
 
-
 }
