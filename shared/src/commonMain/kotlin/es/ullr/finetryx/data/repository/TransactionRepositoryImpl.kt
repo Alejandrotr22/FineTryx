@@ -17,6 +17,12 @@ class TransactionRepositoryImpl(
             transactions.map(TransactionEntity::toDomain)
         }
 
+    override fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionModel>> {
+        return transactionDao.observeAllBySectionId(sectionId).map { transactions ->
+            transactions.map(TransactionEntity::toDomain)
+        }
+    }
+
     override suspend fun upsertTransaction(transaction: TransactionModel): TransactionModel {
         val upsertedId = transactionDao.upsert(transaction.toEntity())
         transactionDao.getById(upsertedId)?.let { return it.toDomain() }

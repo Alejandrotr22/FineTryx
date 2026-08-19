@@ -8,9 +8,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface SectionRepository {
     fun observeSections(): Flow<List<SectionModel>>
+    suspend fun getSectionById(sectionId: Long): SectionModel
     fun observeSectionsWithTransactions(): Flow<List<SectionWithTransactionsModel>>
     suspend fun upsertSection(section: SectionModel): SectionModel
     suspend fun upsertMany(sections:List<SectionModel>): List<SectionModel>
-    suspend fun deleteSection(section: SectionEntity): Int
+    suspend fun deleteSection(section: SectionModel): Int
 
 }

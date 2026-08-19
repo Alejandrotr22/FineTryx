@@ -19,6 +19,11 @@ class SectionRepositoryImpl(
             sections.map(SectionEntity::toDomain)
         }
 
+    override suspend fun getSectionById(sectionId: Long): SectionModel {
+        return sectionDao.getById(sectionId)?.toDomain()
+            ?: throw IllegalStateException("Section with id $sectionId not found")
+    }
+
     override fun observeSectionsWithTransactions(): Flow<List<SectionWithTransactionsModel>> {
         return sectionDao.observeAllWithTransactions().map { sectionsWithTransactions ->
             sectionsWithTransactions.map(SectionWithTransactions::toDomain)
@@ -32,9 +37,12 @@ class SectionRepositoryImpl(
     }
 
     override suspend fun upsertMany(sections: List<SectionModel>): List<SectionModel> {
-        TODO("Not yet implemented")
+        val upsertedIds = sectionDao.upsertMany(sections.map(SectionModel::toEntity))
+        return upsertedIds.mapNotNull { id ->
+            sectionDao.getById(id)?.toDomain()
+        }
     }
 
-    override suspend fun deleteSection(section: SectionEntity): Int =
-        sectionDao.delete(section)
+    override suspend fun deleteSection(section: SectionModel): Int =
+        sectionDao.delete(section.toEntity())
 }
