@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface TransactionRepository {
     fun observeTransactions(): Flow<List<TransactionModel>>
+
+    fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionModel>>
+
     suspend fun upsertTransaction(transaction: TransactionModel): TransactionModel
 
     suspend fun deleteTransaction(transaction: TransactionEntity): Int

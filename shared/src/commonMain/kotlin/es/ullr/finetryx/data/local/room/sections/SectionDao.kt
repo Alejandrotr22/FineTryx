@@ -23,6 +23,9 @@ interface SectionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(section: SectionEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertMany(sections: List<SectionEntity>): List<Long>
+
     @Delete
     suspend fun delete(section: SectionEntity): Int
 }
