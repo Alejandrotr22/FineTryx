@@ -17,7 +17,6 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreen(
-    onAddTransaction: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<HomeViewModel>()
     val state = viewModel.state.collectAsState()
@@ -25,7 +24,7 @@ fun HomeScreen(
     AppLayout(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddTransaction,
+                onClick = {},
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Icon(
