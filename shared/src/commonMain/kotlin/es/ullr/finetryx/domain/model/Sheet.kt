@@ -9,5 +9,5 @@ data class Sheet(
     val extraBalance: Float
 ) {
     val name: String
-        get() = date.toString()
+        get() = "${date.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${date.year}"
 }

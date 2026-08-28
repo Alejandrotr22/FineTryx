@@ -11,16 +11,17 @@ import es.ullr.finetryx.domain.model.TransactionModel
 import es.ullr.finetryx.domain.model.TransactionType
 import es.ullr.finetryx.domain.repository.SectionRepository
 import es.ullr.finetryx.domain.repository.TransactionRepository
-import es.ullr.finetryx.domain.usecase.sheet.GetMonthSheets
+import es.ullr.finetryx.domain.usecase.sheet.GetMonthSheetsUseCase
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class GetMonthSheetsTest {
+class GetMonthSheetsUseCaseTest {
 
-    lateinit var getMonthSheets: GetMonthSheets
+    lateinit var getMonthSheetsUseCase: GetMonthSheetsUseCase
     private lateinit var database: FineTryxDB
     private lateinit var sectionDao: SectionDao
     private lateinit var transactionDao: TransactionDao
@@ -37,12 +38,17 @@ class GetMonthSheetsTest {
         sectionRepository = SectionRepositoryImpl(sectionDao)
         transactionRepository = TransactionRepositoryImpl(transactionDao)
 
-        getMonthSheets = GetMonthSheets(transactionRepository)
+        getMonthSheetsUseCase = GetMonthSheetsUseCase(transactionRepository)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        database.close()
     }
 
     @Test
     fun testGetMonthSheetsWithNoTransactions() = runTest {
-        val sheets = getMonthSheets()
+        val sheets = getMonthSheetsUseCase()
         assertEquals(sheets.size, 0)
     }
 
@@ -85,7 +91,7 @@ class GetMonthSheetsTest {
             )
         )
 
-        val sheets = getMonthSheets()
+        val sheets = getMonthSheetsUseCase()
         assertEquals(sheets.size, 2)
         assertEquals(150.0f ,sheets[1].expenses)
         assertEquals(200.0f, sheets[1].incomes)
@@ -114,7 +120,7 @@ class GetMonthSheetsTest {
             )
         )
 
-        val sheets = getMonthSheets()
+        val sheets = getMonthSheetsUseCase()
         assertEquals(sheets.size, 1)
         assertEquals(50.0f ,sheets[0].expenses)
         assertEquals(100.0f, sheets[0].incomes)
@@ -142,7 +148,7 @@ class GetMonthSheetsTest {
             )
         )
 
-        val sheets = getMonthSheets()
+        val sheets = getMonthSheetsUseCase()
         assertEquals(sheets.size, 2)
         assertEquals(100.0f ,sheets[1].expenses)
         assertEquals(0.0f, sheets[1].incomes)

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlin.math.abs
 
-class GetMonthSheets(
+class GetMonthSheetsUseCase(
     private val transactionRepository: TransactionRepository
 ) {
     suspend operator fun invoke(): List<Sheet> {

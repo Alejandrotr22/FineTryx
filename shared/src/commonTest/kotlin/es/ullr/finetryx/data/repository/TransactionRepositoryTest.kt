@@ -56,6 +56,13 @@ class TransactionRepositoryTest {
             TODO("Not yet implemented")
         }
 
+        override fun observeByDateRange(
+            startDate: Long,
+            endDate: Long
+        ): Flow<List<TransactionEntity>> {
+            TODO("Not yet implemented")
+        }
+
         override fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionEntity>> {
             TODO("Not yet implemented")
         }

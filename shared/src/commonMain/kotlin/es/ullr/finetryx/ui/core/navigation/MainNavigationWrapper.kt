@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
 import es.ullr.finetryx.ui.home.HomeScreen
-import es.ullr.finetryx.ui.transaction.TransactionScreen
+import es.ullr.finetryx.ui.sheet.SheetScreen
+import es.ullr.finetryx.ui.sheetsList.SheetListScreen
 
 @Composable
 fun MainNavigationWrapper(
@@ -27,9 +24,7 @@ fun MainNavigationWrapper(
                 HomeScreen()
             }
             entry<ExpensesSheets> {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Text("ExpensesSheets")
-                }
+                SheetListScreen()
             }
             entry<History> {
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -37,15 +32,14 @@ fun MainNavigationWrapper(
                 }
             }
             entry<CurrentMonth> {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Text("CurrentMonth")
-                }
+                SheetScreen()
             }
             entry<Charts> {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Text("Charts")
                 }
             }
+
         }
     )
 }

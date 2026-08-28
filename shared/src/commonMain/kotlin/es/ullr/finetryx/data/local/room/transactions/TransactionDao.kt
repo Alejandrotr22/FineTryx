@@ -25,8 +25,19 @@ interface TransactionDao {
     fun observeBySectionIdAndDateRange(
         sectionId: Long, startDate: Long, endDate: Long
     ): Flow<List<TransactionEntity>>
+
+    @Query(
+        "SELECT * FROM transactions " +
+                "WHERE date >= :startDate AND date <= :endDate " +
+                "ORDER BY date DESC"
+    )
+    fun observeByDateRange(
+        startDate: Long, endDate: Long
+    ): Flow<List<TransactionEntity>>
+
     @Query("SELECT * FROM transactions WHERE sectionId = :sectionId ORDER BY date DESC")
     fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(transaction: TransactionEntity): Long
 

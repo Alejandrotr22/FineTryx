@@ -23,6 +23,15 @@ class TransactionRepositoryImpl(
         }
     }
 
+    override fun observeAllByDateRange(
+        startDate: Long,
+        endDate: Long
+    ): Flow<List<TransactionModel>> {
+        return transactionDao.observeByDateRange(startDate, endDate).map { transactions ->
+            transactions.map(TransactionEntity::toDomain)
+        }
+    }
+
     override suspend fun upsertTransaction(transaction: TransactionModel): TransactionModel {
         val upsertedId = transactionDao.upsert(transaction.toEntity())
         transactionDao.getById(upsertedId)?.let { return it.toDomain() }

@@ -9,6 +9,8 @@ interface TransactionRepository {
 
     fun observeAllBySectionId(sectionId: Long): Flow<List<TransactionModel>>
 
+    fun observeAllByDateRange(startDate: Long, endDate: Long): Flow<List<TransactionModel>>
+
     suspend fun upsertTransaction(transaction: TransactionModel): TransactionModel
 
     suspend fun deleteTransaction(transaction: TransactionEntity): Int

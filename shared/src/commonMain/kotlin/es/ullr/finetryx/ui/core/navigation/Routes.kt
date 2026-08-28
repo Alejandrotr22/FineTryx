@@ -50,6 +50,9 @@ data object Charts : TopLevelRoute {
 }
 
 @Serializable
+data object AddTransaction : Route
+
+@Serializable
 data object Settings : Route
 
 val TopLevelRoutes: List<TopLevelRoute> = listOf(
